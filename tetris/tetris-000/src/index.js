@@ -1,5 +1,5 @@
 import { emitKeypressEvents } from 'node:readline';
-import { createGame, moveHorizontal } from './game.js';
+import { createGame, GRAVITY_MS, moveHorizontal, stepGravity } from './game.js';
 import { renderGame } from './render.js';
 
 const game = createGame();
@@ -12,10 +12,12 @@ if (!input.isTTY || !output.isTTY) {
 } else {
   const wasRaw = input.isRaw;
   let closed = false;
+  let gravityTimer;
   const draw = () => output.write(`\x1b[H${renderGame(game)}\x1b[J`);
   const cleanup = () => {
     if (closed) return;
     closed = true;
+    clearInterval(gravityTimer);
     input.removeListener('keypress', onKey);
     input.setRawMode(Boolean(wasRaw));
     input.pause();
@@ -41,4 +43,7 @@ if (!input.isTTY || !output.isTTY) {
   input.resume();
   output.write('\x1b[?1049h\x1b[?25l\x1b[2J');
   draw();
+  gravityTimer = setInterval(() => {
+    if (stepGravity(game)) draw();
+  }, GRAVITY_MS);
 }

@@ -16,31 +16,74 @@ export function createBoard() {
   return Array.from({ length: BOARD_HEIGHT }, () => Array(BOARD_WIDTH).fill(null));
 }
 
+export const GRAVITY_MS = 800;
+
+function canPlace(board, piece, x, y) {
+  return piece.cells.every(([dx, dy]) => {
+    const column = x + dx;
+    const row = y + dy;
+    return column >= 0 && column < BOARD_WIDTH && row >= 0 && row < BOARD_HEIGHT
+      && board[row][column] === null;
+  });
+}
+
 export function moveHorizontal(game, direction) {
   if (!game.active || (direction !== -1 && direction !== 1)) return false;
   const { active, board } = game;
   const nextX = active.x + direction;
-  const blocked = active.cells.some(([dx, dy]) => {
-    const x = nextX + dx;
-    const y = active.y + dy;
-    return x < 0 || x >= BOARD_WIDTH || y < 0 || y >= BOARD_HEIGHT || board[y][x] !== null;
-  });
-  if (blocked) return false;
+  if (!canPlace(board, active, nextX, active.y)) return false;
   active.x = nextX;
   return true;
 }
 
-export function createGame(type = 'T') {
+function shuffleBag(random) {
+  const bag = Object.keys(SHAPES);
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  return bag;
+}
+
+function spawnPiece(game) {
+  if (game.bag.length === 0) game.bag = shuffleBag(game.random);
+  const type = game.bag.shift();
   const shape = SHAPES[type];
-  if (!shape) throw new Error(`Unknown tetromino: ${type}`);
   const width = Math.max(...shape.map(([x]) => x)) + 1;
-  return {
-    board: createBoard(),
-    active: {
-      type,
-      cells: shape.map(([x, y]) => [x, y]),
-      x: Math.floor((BOARD_WIDTH - width) / 2),
-      y: 0,
-    },
+  const piece = {
+    type,
+    cells: shape.map(([x, y]) => [x, y]),
+    x: Math.floor((BOARD_WIDTH - width) / 2),
+    y: 0,
   };
+  // Leave the board intact if there is no room for another piece.
+  game.active = canPlace(game.board, piece, piece.x, piece.y) ? piece : null;
+}
+
+export function stepGravity(game) {
+  const { active, board } = game;
+  if (!active) return false;
+  if (canPlace(board, active, active.x, active.y + 1)) {
+    active.y++;
+  } else {
+    for (const [dx, dy] of active.cells) {
+      board[active.y + dy][active.x + dx] = active.type;
+    }
+    spawnPiece(game);
+  }
+  return true;
+}
+
+export function createGame(type, random = Math.random) {
+  if (type !== undefined && !Object.hasOwn(SHAPES, type)) {
+    throw new Error(`Unknown tetromino: ${type}`);
+  }
+  const game = { board: createBoard(), active: null, bag: shuffleBag(random), random };
+  // An explicit starting type is useful for previews and deterministic tests.
+  if (type !== undefined) {
+    game.bag.splice(game.bag.indexOf(type), 1);
+    game.bag.unshift(type);
+  }
+  spawnPiece(game);
+  return game;
 }
