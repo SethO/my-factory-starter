@@ -7,4 +7,4 @@
 - [x] Clear completed rows, update the score and cleared-line count, and increase the level and falling speed as play progresses.
 - [x] Detect blocked spawns, display game over, and provide restart and pause controls with gravity suspended while paused.
 - [x] Polish the complete display with score, level, controls, borders, and state messages, keeping every game state within 24 terminal rows and handling undersized terminals gracefully.
-- [ ] Add automated tests for movement, rotation, locking, drops, line clearing, scoring, and game-over behavior, and document and smoke-test `npm start`, controls, and clean terminal shutdown.
+- [x] Add automated tests for movement, rotation, locking, drops, line clearing, scoring, and game-over behavior, and document and smoke-test `npm start`, controls, and clean terminal shutdown.
