@@ -1,5 +1,5 @@
 import { emitKeypressEvents } from 'node:readline';
-import { createGame, GRAVITY_MS, moveHorizontal, rotateClockwise, stepGravity } from './game.js';
+import { createGame, GRAVITY_MS, hardDrop, moveHorizontal, rotateClockwise, softDrop, stepGravity } from './game.js';
 import { renderGame } from './render.js';
 
 const game = createGame();
@@ -33,6 +33,8 @@ if (!input.isTTY || !output.isTTY) {
       : key.name === 'right' || key.name === 'd' ? 1 : 0;
     if (direction && moveHorizontal(game, direction)) draw();
     if ((key.name === 'up' || key.name === 'w') && rotateClockwise(game)) draw();
+    if ((key.name === 'down' || key.name === 's') && softDrop(game)) draw();
+    if (key.name === 'space' && hardDrop(game)) draw();
   };
 
   process.on('exit', cleanup);

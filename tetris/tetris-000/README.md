@@ -7,8 +7,10 @@ npm start
 ```
 
 The current version shows a 23-row game screen with a 10-by-20 board.
-Move with Left/Right arrows or A/D, rotate clockwise with Up or W, and quit
-with Q or Ctrl-C. Rotation uses wall kicks and cannot overlap settled blocks.
+Move with Left/Right arrows or A/D, rotate clockwise with Up or W, soft drop
+one row with Down or S, and hard drop with Space. Soft drop locks a piece when
+blocked; hard drop lands and locks immediately. Quit with Q or Ctrl-C.
+Rotation uses wall kicks and cannot overlap settled blocks.
 Pieces fall automatically, lock on contact, and spawn from shuffled seven-piece
 bags. All seven tetromino shapes are supported.
 

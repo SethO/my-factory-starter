@@ -21,7 +21,9 @@ export function renderGame({ board, active }) {
     [4, 'Level: 1'],
     [7, 'Move: arrows / A D'],
     [8, 'Rotate: Up / W'],
-    [9, 'Quit: Q / Ctrl-C'],
+    [9, 'Soft drop: Down / S'],
+    [10, 'Hard drop: Space'],
+    [11, 'Quit: Q / Ctrl-C'],
   ]);
   const rows = [border];
   for (const [y, row] of display.entries()) {

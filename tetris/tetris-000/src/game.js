@@ -108,6 +108,18 @@ export function stepGravity(game) {
   return true;
 }
 
+// A soft drop advances one row, or locks immediately when supported.
+export function softDrop(game) {
+  return stepGravity(game);
+}
+
+export function hardDrop(game) {
+  const { active, board } = game;
+  if (!active) return false;
+  while (canPlace(board, active, active.x, active.y + 1)) active.y++;
+  return stepGravity(game);
+}
+
 export function createGame(type, random = Math.random) {
   if (type !== undefined && !Object.hasOwn(SHAPES, type)) {
     throw new Error(`Unknown tetromino: ${type}`);
