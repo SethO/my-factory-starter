@@ -18,6 +18,23 @@ export function createBoard() {
 
 export const GRAVITY_MS = 800;
 
+export function gravityInterval(game) {
+  return Math.max(80, Math.floor(GRAVITY_MS * 0.8 ** (game.level - 1)));
+}
+
+function clearRows(game) {
+  const remaining = game.board.filter(row => row.some(cell => cell === null));
+  const cleared = BOARD_HEIGHT - remaining.length;
+  if (!cleared) return;
+  game.score += [0, 100, 300, 500, 800][cleared] * game.level;
+  game.lines += cleared;
+  game.level = 1 + Math.floor(game.lines / 10);
+  game.board = [
+    ...Array.from({ length: cleared }, () => Array(BOARD_WIDTH).fill(null)),
+    ...remaining,
+  ];
+}
+
 function canPlace(board, piece, x, y) {
   return piece.cells.every(([dx, dy]) => {
     const column = x + dx;
@@ -103,6 +120,7 @@ export function stepGravity(game) {
     for (const [dx, dy] of active.cells) {
       board[active.y + dy][active.x + dx] = active.type;
     }
+    clearRows(game);
     spawnPiece(game);
   }
   return true;
@@ -124,7 +142,10 @@ export function createGame(type, random = Math.random) {
   if (type !== undefined && !Object.hasOwn(SHAPES, type)) {
     throw new Error(`Unknown tetromino: ${type}`);
   }
-  const game = { board: createBoard(), active: null, bag: shuffleBag(random), random };
+  const game = {
+    board: createBoard(), active: null, bag: shuffleBag(random), random,
+    score: 0, lines: 0, level: 1,
+  };
   // An explicit starting type is useful for previews and deterministic tests.
   if (type !== undefined) {
     game.bag.splice(game.bag.indexOf(type), 1);

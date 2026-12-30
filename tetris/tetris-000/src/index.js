@@ -1,5 +1,5 @@
 import { emitKeypressEvents } from 'node:readline';
-import { createGame, GRAVITY_MS, hardDrop, moveHorizontal, rotateClockwise, softDrop, stepGravity } from './game.js';
+import { createGame, gravityInterval, hardDrop, moveHorizontal, rotateClockwise, softDrop, stepGravity } from './game.js';
 import { renderGame } from './render.js';
 
 const game = createGame();
@@ -17,7 +17,7 @@ if (!input.isTTY || !output.isTTY) {
   const cleanup = () => {
     if (closed) return;
     closed = true;
-    clearInterval(gravityTimer);
+    clearTimeout(gravityTimer);
     input.removeListener('keypress', onKey);
     input.setRawMode(Boolean(wasRaw));
     input.pause();
@@ -29,12 +29,21 @@ if (!input.isTTY || !output.isTTY) {
   };
   const onKey = (text, key = {}) => {
     if (key.name === 'q' || (key.ctrl && key.name === 'c')) return quit();
+    const previousLevel = game.level;
     const direction = key.name === 'left' || key.name === 'a' ? -1
       : key.name === 'right' || key.name === 'd' ? 1 : 0;
     if (direction && moveHorizontal(game, direction)) draw();
     if ((key.name === 'up' || key.name === 'w') && rotateClockwise(game)) draw();
     if ((key.name === 'down' || key.name === 's') && softDrop(game)) draw();
     if (key.name === 'space' && hardDrop(game)) draw();
+    if (game.level !== previousLevel) scheduleGravity();
+  };
+  const scheduleGravity = () => {
+    clearTimeout(gravityTimer);
+    gravityTimer = setTimeout(() => {
+      if (stepGravity(game)) draw();
+      scheduleGravity();
+    }, gravityInterval(game));
   };
 
   process.on('exit', cleanup);
@@ -46,7 +55,5 @@ if (!input.isTTY || !output.isTTY) {
   input.resume();
   output.write('\x1b[?1049h\x1b[?25l\x1b[2J');
   draw();
-  gravityTimer = setInterval(() => {
-    if (stepGravity(game)) draw();
-  }, GRAVITY_MS);
+  scheduleGravity();
 }

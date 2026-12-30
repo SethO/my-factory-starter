@@ -58,7 +58,7 @@ test('successive bags each contain all seven shapes once', () => {
 test('a blocked spawn stops gravity without overwriting the board', () => {
   const game = createGame('O');
   game.active.y = BOARD_HEIGHT - 2;
-  game.board[0].fill('J');
+  game.board[0].fill('J', 3, 7);
   stepGravity(game);
   assert.equal(game.active, null);
   const snapshot = game.board.map(row => [...row]);

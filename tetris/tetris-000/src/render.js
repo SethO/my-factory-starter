@@ -1,6 +1,6 @@
 import { BOARD_WIDTH } from './game.js';
 
-export function renderGame({ board, active }) {
+export function renderGame({ board, active, score, lines, level }) {
   // Overlay the active piece without modifying the settled board.
   const display = board.map((row) => [...row]);
   if (active) {
@@ -16,9 +16,9 @@ export function renderGame({ board, active }) {
   const border = `+${'-'.repeat(BOARD_WIDTH * 2)}+`;
   const sidebar = new Map([
     [0, 'TETRIS'],
-    [2, 'Score: 0'],
-    [3, 'Lines: 0'],
-    [4, 'Level: 1'],
+    [2, `Score: ${score}`],
+    [3, `Lines: ${lines}`],
+    [4, `Level: ${level}`],
     [7, 'Move: arrows / A D'],
     [8, 'Rotate: Up / W'],
     [9, 'Soft drop: Down / S'],

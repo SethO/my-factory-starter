@@ -53,7 +53,7 @@ for (const drop of [softDrop, hardDrop]) {
   test(`${drop.name} locks an already supported piece and safely handles a blocked spawn`, () => {
     const game = createGame('O');
     game.active.y = BOARD_HEIGHT - 2;
-    game.board[0].fill('J');
+    game.board[0].fill('J', 3, 7);
     assert.equal(drop(game), true);
     assert.equal(game.active, null);
     const snapshot = game.board.map(row => [...row]);

@@ -14,6 +14,11 @@ Rotation uses wall kicks and cannot overlap settled blocks.
 Pieces fall automatically, lock on contact, and spawn from shuffled seven-piece
 bags. All seven tetromino shapes are supported.
 
+Completed rows clear together and the rows above fall into place. Clearing
+1/2/3/4 rows earns 100/300/500/800 points times the current level. Every ten
+cleared lines increases the level; gravity starts at 800 ms per row and becomes
+20% faster per level, down to an 80 ms minimum.
+
 Interactive play uses raw input and an alternate screen, restoring terminal
 settings and the cursor on exit. When input or output is redirected, it prints
 a plain-text preview and exits instead.
