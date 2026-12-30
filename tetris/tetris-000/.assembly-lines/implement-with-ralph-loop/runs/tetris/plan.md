@@ -4,7 +4,7 @@
 - [x] Add timed gravity, downward collision detection, piece locking, and spawning of successive pieces from shuffled seven-piece bags.
 - [x] Add clockwise rotation with collision checks and wall kicks so pieces rotate safely near walls and settled blocks.
 - [x] Add soft drop and hard drop controls, making dropped pieces settle correctly without overlapping existing blocks.
-- [ ] Clear completed rows, update the score and cleared-line count, and increase the level and falling speed as play progresses.
+- [x] Clear completed rows, update the score and cleared-line count, and increase the level and falling speed as play progresses.
 - [ ] Detect blocked spawns, display game over, and provide restart and pause controls with gravity suspended while paused.
 - [ ] Polish the complete display with score, level, controls, borders, and state messages, keeping every game state within 24 terminal rows and handling undersized terminals gracefully.
 - [ ] Add automated tests for movement, rotation, locking, drops, line clearing, scoring, and game-over behavior, and document and smoke-test `npm start`, controls, and clean terminal shutdown.
