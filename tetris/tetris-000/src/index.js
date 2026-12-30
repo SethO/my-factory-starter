@@ -1,6 +1,6 @@
 import { emitKeypressEvents } from 'node:readline';
 import { createGame, gravityInterval, hardDrop, moveHorizontal, restartGame, rotateClockwise, softDrop, stepGravity, togglePause } from './game.js';
-import { renderGame } from './render.js';
+import { renderGame, terminalFits } from './render.js';
 
 const game = createGame();
 const input = process.stdin;
@@ -13,12 +13,18 @@ if (!input.isTTY || !output.isTTY) {
   const wasRaw = input.isRaw;
   let closed = false;
   let gravityTimer;
-  const draw = () => output.write(`\x1b[H${renderGame(game)}\x1b[J`);
+  const viewport = () => ({ columns: output.columns ?? 80, rows: output.rows ?? 24 });
+  const draw = () => output.write(`\x1b[H${renderGame(game, viewport()).replaceAll('\n', '\r\n')}\x1b[J`);
+  const onResize = () => {
+    draw();
+    scheduleGravity();
+  };
   const cleanup = () => {
     if (closed) return;
     closed = true;
     clearTimeout(gravityTimer);
     input.removeListener('keypress', onKey);
+    output.removeListener('resize', onResize);
     input.setRawMode(Boolean(wasRaw));
     input.pause();
     output.write('\x1b[?25h\x1b[?1049l');
@@ -29,6 +35,7 @@ if (!input.isTTY || !output.isTTY) {
   };
   const onKey = (text, key = {}) => {
     if (key.name === 'q' || (key.ctrl && key.name === 'c')) return quit();
+    if (!terminalFits(viewport())) return;
     if (key.name === 'p' || key.name === 'r') {
       if (key.name === 'r') restartGame(game);
       else togglePause(game);
@@ -47,7 +54,7 @@ if (!input.isTTY || !output.isTTY) {
   };
   const scheduleGravity = () => {
     clearTimeout(gravityTimer);
-    if (closed || game.paused || game.gameOver) return;
+    if (closed || game.paused || game.gameOver || !terminalFits(viewport())) return;
     gravityTimer = setTimeout(() => {
       if (stepGravity(game)) draw();
       scheduleGravity();
@@ -57,6 +64,7 @@ if (!input.isTTY || !output.isTTY) {
   process.on('exit', cleanup);
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, quit);
   input.on('end', quit);
+  output.on('resize', onResize);
   emitKeypressEvents(input);
   input.on('keypress', onKey);
   input.setRawMode(true);

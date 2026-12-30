@@ -6,7 +6,10 @@ Requires Node.js 18 or newer. Start with:
 npm start
 ```
 
-The current version shows a 23-row game screen with a 10-by-20 board.
+The game shows a 23-row screen with a 10-by-20 board, score, level, and controls.
+Interactive play needs at least 50 columns by 23 rows. Smaller terminals show a
+resize notice and suspend gravity and game controls (Q / Ctrl-C still quits).
+Resizing back restores the board and resumes play unless you had paused it.
 Move with Left/Right arrows or A/D, rotate clockwise with Up or W, soft drop
 one row with Down or S, and hard drop with Space. Soft drop locks a piece when
 blocked; hard drop lands and locks immediately. Quit with Q or Ctrl-C.
