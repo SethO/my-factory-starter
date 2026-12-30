@@ -1,6 +1,6 @@
 import { BOARD_WIDTH } from './game.js';
 
-export function renderGame({ board, active, score, lines, level }) {
+export function renderGame({ board, active, score, lines, level, paused, gameOver }) {
   // Overlay the active piece without modifying the settled board.
   const display = board.map((row) => [...row]);
   if (active) {
@@ -19,11 +19,13 @@ export function renderGame({ board, active, score, lines, level }) {
     [2, `Score: ${score}`],
     [3, `Lines: ${lines}`],
     [4, `Level: ${level}`],
+    [5, gameOver ? 'GAME OVER - R: restart' : paused ? 'PAUSED - P: resume' : 'Playing'],
     [7, 'Move: arrows / A D'],
     [8, 'Rotate: Up / W'],
     [9, 'Soft drop: Down / S'],
     [10, 'Hard drop: Space'],
     [11, 'Quit: Q / Ctrl-C'],
+    [12, 'Pause: P | Restart: R'],
   ]);
   const rows = [border];
   for (const [y, row] of display.entries()) {

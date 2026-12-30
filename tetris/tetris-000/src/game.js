@@ -45,7 +45,7 @@ function canPlace(board, piece, x, y) {
 }
 
 export function moveHorizontal(game, direction) {
-  if (!game.active || (direction !== -1 && direction !== 1)) return false;
+  if (game.paused || game.gameOver || !game.active || (direction !== -1 && direction !== 1)) return false;
   const { active, board } = game;
   const nextX = active.x + direction;
   if (!canPlace(board, active, nextX, active.y)) return false;
@@ -69,7 +69,7 @@ const I_KICKS = [
 
 export function rotateClockwise(game) {
   const { active, board } = game;
-  if (!active) return false;
+  if (game.paused || game.gameOver || !active) return false;
   if (active.type === 'O') return true;
   const rotation = active.rotation;
   // I's spawn cells occupy row zero, one row above the usual SRS box.
@@ -108,12 +108,13 @@ function spawnPiece(game) {
     y: 0,
   };
   // Leave the board intact if there is no room for another piece.
-  game.active = canPlace(game.board, piece, piece.x, piece.y) ? piece : null;
+  game.gameOver = !canPlace(game.board, piece, piece.x, piece.y);
+  game.active = game.gameOver ? null : piece;
 }
 
 export function stepGravity(game) {
   const { active, board } = game;
-  if (!active) return false;
+  if (game.paused || game.gameOver || !active) return false;
   if (canPlace(board, active, active.x, active.y + 1)) {
     active.y++;
   } else {
@@ -133,9 +134,19 @@ export function softDrop(game) {
 
 export function hardDrop(game) {
   const { active, board } = game;
-  if (!active) return false;
+  if (game.paused || game.gameOver || !active) return false;
   while (canPlace(board, active, active.x, active.y + 1)) active.y++;
   return stepGravity(game);
+}
+
+export function togglePause(game) {
+  if (game.gameOver) return false;
+  game.paused = !game.paused;
+  return true;
+}
+
+export function restartGame(game) {
+  Object.assign(game, createGame(undefined, game.random));
 }
 
 export function createGame(type, random = Math.random) {
@@ -144,7 +155,7 @@ export function createGame(type, random = Math.random) {
   }
   const game = {
     board: createBoard(), active: null, bag: shuffleBag(random), random,
-    score: 0, lines: 0, level: 1,
+    score: 0, lines: 0, level: 1, paused: false, gameOver: false,
   };
   // An explicit starting type is useful for previews and deterministic tests.
   if (type !== undefined) {

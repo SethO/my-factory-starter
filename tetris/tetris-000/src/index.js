@@ -1,5 +1,5 @@
 import { emitKeypressEvents } from 'node:readline';
-import { createGame, gravityInterval, hardDrop, moveHorizontal, rotateClockwise, softDrop, stepGravity } from './game.js';
+import { createGame, gravityInterval, hardDrop, moveHorizontal, restartGame, rotateClockwise, softDrop, stepGravity, togglePause } from './game.js';
 import { renderGame } from './render.js';
 
 const game = createGame();
@@ -29,6 +29,13 @@ if (!input.isTTY || !output.isTTY) {
   };
   const onKey = (text, key = {}) => {
     if (key.name === 'q' || (key.ctrl && key.name === 'c')) return quit();
+    if (key.name === 'p' || key.name === 'r') {
+      if (key.name === 'r') restartGame(game);
+      else togglePause(game);
+      draw();
+      scheduleGravity();
+      return;
+    }
     const previousLevel = game.level;
     const direction = key.name === 'left' || key.name === 'a' ? -1
       : key.name === 'right' || key.name === 'd' ? 1 : 0;
@@ -36,10 +43,11 @@ if (!input.isTTY || !output.isTTY) {
     if ((key.name === 'up' || key.name === 'w') && rotateClockwise(game)) draw();
     if ((key.name === 'down' || key.name === 's') && softDrop(game)) draw();
     if (key.name === 'space' && hardDrop(game)) draw();
-    if (game.level !== previousLevel) scheduleGravity();
+    if (game.gameOver || game.level !== previousLevel) scheduleGravity();
   };
   const scheduleGravity = () => {
     clearTimeout(gravityTimer);
+    if (closed || game.paused || game.gameOver) return;
     gravityTimer = setTimeout(() => {
       if (stepGravity(game)) draw();
       scheduleGravity();

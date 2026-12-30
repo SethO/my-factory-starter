@@ -14,6 +14,10 @@ Rotation uses wall kicks and cannot overlap settled blocks.
 Pieces fall automatically, lock on contact, and spawn from shuffled seven-piece
 bags. All seven tetromino shapes are supported.
 
+Press P to pause/resume; gravity and piece controls stop while paused. Press R
+at any time to restart with an empty board and reset score, lines, and level.
+A blocked spawn ends the game; press R to play again or Q to quit.
+
 Completed rows clear together and the rows above fall into place. Clearing
 1/2/3/4 rows earns 100/300/500/800 points times the current level. Every ten
 cleared lines increases the level; gravity starts at 800 ms per row and becomes
