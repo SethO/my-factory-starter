@@ -16,6 +16,20 @@ export function createBoard() {
   return Array.from({ length: BOARD_HEIGHT }, () => Array(BOARD_WIDTH).fill(null));
 }
 
+export function moveHorizontal(game, direction) {
+  if (!game.active || (direction !== -1 && direction !== 1)) return false;
+  const { active, board } = game;
+  const nextX = active.x + direction;
+  const blocked = active.cells.some(([dx, dy]) => {
+    const x = nextX + dx;
+    const y = active.y + dy;
+    return x < 0 || x >= BOARD_WIDTH || y < 0 || y >= BOARD_HEIGHT || board[y][x] !== null;
+  });
+  if (blocked) return false;
+  active.x = nextX;
+  return true;
+}
+
 export function createGame(type = 'T') {
   const shape = SHAPES[type];
   if (!shape) throw new Error(`Unknown tetromino: ${type}`);

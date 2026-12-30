@@ -19,7 +19,8 @@ export function renderGame({ board, active }) {
     [2, 'Score: 0'],
     [3, 'Lines: 0'],
     [4, 'Level: 1'],
-    [7, 'Static preview'],
+    [7, 'Move: arrows / A D'],
+    [8, 'Quit: Q / Ctrl-C'],
   ]);
   const rows = [border];
   for (const [y, row] of display.entries()) {
@@ -27,6 +28,6 @@ export function renderGame({ board, active }) {
     const cells = row.map((cell) => cell ? `${cell}${cell}` : '  ').join('');
     rows.push(`|${cells}|${label ? `  ${label}` : ''}`);
   }
-  rows.push(border, 'Gameplay controls coming soon.');
+  rows.push(border, 'Left/Right: move | Q: quit');
   return rows.join('\n');
 }
