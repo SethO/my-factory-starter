@@ -30,4 +30,19 @@ Interactive play uses raw input and an alternate screen, restoring terminal
 settings and the cursor on exit. When input or output is redirected, it prints
 a plain-text preview and exits instead.
 
-Run tests with `npm test`.
+## Tests and smoke checks
+
+Run `npm test`. The suite covers movement, rotation and kicks, locking, drops,
+line clearing, scoring, level progression, blocked spawns, pause, restart, and
+screen dimensions. It also launches `npm start` with redirected output and in a
+pseudo-terminal to check keyboard controls, timed gravity, pause/resume, restart,
+and terminal restoration after Q, Ctrl-C, SIGINT, SIGTERM, and SIGHUP.
+The pseudo-terminal test requires POSIX and Python 3 (no packages); it is skipped
+on Windows or when Python 3 is unavailable. All other tests need only Node.js.
+
+For a manual smoke check, run `npm start` in a terminal at least 50×23. Try both
+arrow and letter controls, Space, P (wait to confirm gravity stops), P again,
+and R. Quit with Q and repeat using Ctrl-C: the original screen, cursor, and
+normal echoed input should return. Shrink the terminal to see the resize notice,
+then enlarge it to resume. `npm start --silent > preview.txt` should exit on its
+own and produce a plain 23-line screen with no escape codes.
