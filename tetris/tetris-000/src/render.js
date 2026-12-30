@@ -20,7 +20,8 @@ export function renderGame({ board, active }) {
     [3, 'Lines: 0'],
     [4, 'Level: 1'],
     [7, 'Move: arrows / A D'],
-    [8, 'Quit: Q / Ctrl-C'],
+    [8, 'Rotate: Up / W'],
+    [9, 'Quit: Q / Ctrl-C'],
   ]);
   const rows = [border];
   for (const [y, row] of display.entries()) {

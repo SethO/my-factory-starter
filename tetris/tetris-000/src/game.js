@@ -36,6 +36,39 @@ export function moveHorizontal(game, direction) {
   return true;
 }
 
+// Clockwise SRS kick offsets, with positive Y pointing down the board.
+const KICKS = [
+  [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
+  [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]],
+  [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
+  [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]],
+];
+const I_KICKS = [
+  [[0, 0], [-2, 0], [1, 0], [-2, 1], [1, -2]],
+  [[0, 0], [-1, 0], [2, 0], [-1, -2], [2, 1]],
+  [[0, 0], [2, 0], [-1, 0], [2, -1], [-1, 2]],
+  [[0, 0], [1, 0], [-2, 0], [1, 2], [-2, -1]],
+];
+
+export function rotateClockwise(game) {
+  const { active, board } = game;
+  if (!active) return false;
+  if (active.type === 'O') return true;
+  const rotation = active.rotation;
+  // I's spawn cells occupy row zero, one row above the usual SRS box.
+  const [px, py] = active.type === 'I' ? [1.5, 0.5] : [1, 1];
+  const cells = active.cells.map(([x, y]) => [px - (y - py), py + (x - px)]);
+  const kicks = active.type === 'I' ? I_KICKS : KICKS;
+  for (const [dx, dy] of kicks[rotation]) {
+    const x = active.x + dx;
+    const y = active.y + dy;
+    if (!canPlace(board, { cells }, x, y)) continue;
+    Object.assign(active, { cells, x, y, rotation: (rotation + 1) % 4 });
+    return true;
+  }
+  return false;
+}
+
 function shuffleBag(random) {
   const bag = Object.keys(SHAPES);
   for (let i = bag.length - 1; i > 0; i--) {
@@ -52,6 +85,7 @@ function spawnPiece(game) {
   const width = Math.max(...shape.map(([x]) => x)) + 1;
   const piece = {
     type,
+    rotation: 0,
     cells: shape.map(([x, y]) => [x, y]),
     x: Math.floor((BOARD_WIDTH - width) / 2),
     y: 0,

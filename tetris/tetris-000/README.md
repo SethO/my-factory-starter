@@ -6,10 +6,11 @@ Requires Node.js 18 or newer. Start with:
 npm start
 ```
 
-The current version shows a 23-row game screen with a 10-by-20 board
-and an active T tetromino. Move with Left/Right arrows or A/D; quit with Q
-or Ctrl-C. Movement stops at the board edges. Gravity is not implemented yet.
-All seven tetromino shapes are defined and supported by the renderer.
+The current version shows a 23-row game screen with a 10-by-20 board.
+Move with Left/Right arrows or A/D, rotate clockwise with Up or W, and quit
+with Q or Ctrl-C. Rotation uses wall kicks and cannot overlap settled blocks.
+Pieces fall automatically, lock on contact, and spawn from shuffled seven-piece
+bags. All seven tetromino shapes are supported.
 
 Interactive play uses raw input and an alternate screen, restoring terminal
 settings and the cursor on exit. When input or output is redirected, it prints
