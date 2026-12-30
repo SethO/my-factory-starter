@@ -29,3 +29,8 @@ Skills, in `.agents/skills/` at the repository's root:
 - **implement-fast** — when the student wants you to just build the iteration.
 
 If your harness doesn't load skills, read the skill's `SKILL.md` and follow it.
+
+## Checks
+
+Run `npm --prefix factory test` for the suite without real agents.
+Run `npm --prefix factory run test:real-agent` to explicitly try real-agent examples.

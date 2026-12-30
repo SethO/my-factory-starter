@@ -1,0 +1,12 @@
+{
+  "name": "student-factory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:real-agent": "cucumber-js --profile real-agent"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0"
+  }
+}
