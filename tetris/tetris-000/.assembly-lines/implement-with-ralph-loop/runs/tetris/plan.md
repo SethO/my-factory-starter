@@ -1,5 +1,5 @@
 - [x] Set up the Node.js project with `npm start` and show a static terminal game screen that fits within 24 rows.
-- [ ] Add a 10-by-20 board and render all seven tetromino shapes, with an active piece visible inside the board.
+- [x] Add a 10-by-20 board and render all seven tetromino shapes, with an active piece visible inside the board.
 - [ ] Add raw keyboard input for moving the active piece left and right, enforce board boundaries, and restore terminal settings when quitting.
 - [ ] Add timed gravity, downward collision detection, piece locking, and spawning of successive pieces from shuffled seven-piece bags.
 - [ ] Add clockwise rotation with collision checks and wall kicks so pieces rotate safely near walls and settled blocks.
