@@ -27,7 +27,7 @@ Given('a seed describing a game of Tetris', async function () {
   await writeFile(this.seed, '# Tetris\nBuild Tetris in the terminal.\n');
 });
 
-Given('the agent plans the tasks alpha and beta, and does one task a pass', async function () {
+Given('the planner plans the tasks alpha and beta', async function () {
   this.agentBin = join(this.workspace, 'bin');
   this.calls = join(this.workspace, 'calls.jsonl');
   await mkdir(this.agentBin);
@@ -54,6 +54,8 @@ export function runFactory(all = false) {
     ...(this.omitTarget ? [] : ['--target', this.targetArgument ?? this.target]),
     ...(this.agentArgs ?? []),
     ...(all ? ['--all'] : []),
+    ...(this.attempts ? ['--attempts', String(this.attempts)] : []),
+    ...(this.lens ? ['--lens', this.lens] : []),
   ], {
     cwd: this.workspace,
     encoding: 'utf8',
@@ -62,6 +64,9 @@ export function runFactory(all = false) {
       ...process.env,
       PATH: this.agentBin + ':' + process.env.PATH,
       FACTORY_TEST_CALLS: this.calls,
+      FACTORY_TEST_VALIDATOR: this.validatorMode ?? 'always',
+      FACTORY_TEST_VALIDATOR_PROSE: this.validatorProse ? '1' : '',
+      FACTORY_TEST_VALIDATOR_PREAMBLE: this.validatorPreamble ?? '',
       GIT_AUTHOR_NAME: 'Factory Test', GIT_AUTHOR_EMAIL: 'factory@example.test',
       GIT_COMMITTER_NAME: 'Factory Test', GIT_COMMITTER_EMAIL: 'factory@example.test',
       ...(this.prosePlan ? { FACTORY_TEST_PROSE_PLAN: '1' } : {}),
@@ -149,7 +154,11 @@ Then('there is one new work commit', function () {
 });
 
 Then('its only product file is SENTINEL', function () {
-  const files = spawnSync('git', ['show', '--format=', '--name-only', 'HEAD'], {
+  const workCommit = spawnSync('git', ['log', '-1', '--format=%H', '--', 'target', ':!target/.factory'], {
+    cwd: this.workspace, encoding: 'utf8',
+  });
+  assert.equal(workCommit.status, 0, workCommit.stderr);
+  const files = spawnSync('git', ['show', '--format=', '--name-only', workCommit.stdout.trim()], {
     cwd: this.workspace, encoding: 'utf8',
   });
   assert.equal(files.status, 0, files.stderr);
@@ -204,7 +213,7 @@ Then('the agent has been called once', async function () {
 Then('the factory has stopped', function () {
   assert.ifError(this.result.error);
   assert.equal(this.result.signal, null);
-  assert.equal(this.result.status, this.proseOnly ? 1 : 0, this.result.stderr);
+  assert.equal(this.result.status, this.proseOnly || this.validatorProse || this.validatorMode === 'never' ? 1 : 0, this.result.stderr);
 });
 
 Then("it reports that it could not read the agent's result", function () {

@@ -1,0 +1,18 @@
+{
+  "command": "npm --prefix tetris/tetris-002 start",
+  "terminal": "80 columns \u00d7 24 rows",
+  "exit_code": 0,
+  "rendered_title": true,
+  "restored_cursor": true,
+  "restored_screen": true,
+  "inputs_sent": [
+    "left",
+    "right",
+    "rotate",
+    "hard drop",
+    "pause",
+    "resume",
+    "restart",
+    "quit"
+  ]
+}

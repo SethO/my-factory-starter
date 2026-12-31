@@ -1,0 +1,15 @@
+
+> terminal-tetris@1.0.0 test
+> node --test
+
+✔ creates the expected empty board and valid piece (3.677725ms)
+✔ movement stops at the board edge (2.238548ms)
+✔ clears a full row and inserts an empty row at top (0.529678ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.865087

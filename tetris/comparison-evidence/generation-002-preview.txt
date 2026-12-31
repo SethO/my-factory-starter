@@ -1,0 +1,23 @@
++--------------------+
+|      JJ            |  T E T R I S
+|      JJJJJJ        |  ----------
+|                    |  Score: 0
+|                    |  Lines: 0
+|                    |  Level: 1
+|                    |  Playing
+|                    |
+|                    |  Move: arrows / A D
+|                    |  Rotate: Up / W
+|                    |  Soft drop: Down / S
+|                    |  Hard drop: Space
+|                    |  Quit: Q / Ctrl-C
+|                    |  Pause: P | Restart: R
+|                    |
+|                    |
+|                    |
+|                    |
+|                    |
+|                    |
+|                    |
++--------------------+
+Fill a row to clear it. Good luck!

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tetris: what validation changed</title>
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#182638;background:#f3f6fa}
+body{max-width:1080px;margin:auto;padding:40px 24px}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;max-width:850px}
+h2{margin-top:0;font-size:1.5rem}.eyebrow{color:#426080;text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;font-weight:700}
+.lead{font-size:1.15rem;max-width:850px;color:#435269}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+section,.card{background:white;border:1px solid #dce3ed;border-radius:14px;padding:26px;margin:22px 0}
+.grid .card{margin:0}.bad{color:#9d2929}.good{color:#126446}.tag{font-size:.8rem;background:#e9eff8;padding:4px 9px;border-radius:20px}
+table{width:100%;border-collapse:collapse}td,th{padding:13px 10px;border-bottom:1px solid #e0e5ed;text-align:left;vertical-align:top}
+pre{background:#102233;color:#e5effa;padding:20px;border-radius:9px;overflow:auto;font-size:13px;line-height:1.25}
+code{font-size:.9em}a{color:#205f9f}li{margin:8px 0}.note{border-left:4px solid #b57f21;padding-left:16px}footer{color:#526276;font-size:.9rem}
+@media(max-width:700px){.grid{grid-template-columns:1fr}body{padding:24px 14px}td,th{padding:10px 6px;font-size:.88rem}}
+</style></head><body>
+<p class="eyebrow">Homework 002 · Runtime correctness · 31 December 2026</p>
+<h1>Validation added a repair loop.<br>The new game starts.</h1>
+<p class="lead">Two generations from the same seed, preserved side by side. The first crashes at startup despite passing its unit tests. The second starts in a terminal and has a recorded validation-driven test repair.</p>
+<div class="grid">
+<article class="card"><span class="tag">Generation 001 · no validation</span><h2 class="bad">Startup fails</h2>
+<p><code>ReferenceError: Cannot access 'readline' before initialization</code></p><p>Three unit tests pass. They exercise game functions without starting the interactive program.</p>
+<p><a href="comparison-evidence/generation-001-start.txt">Startup error</a> · <a href="comparison-evidence/generation-001-tests.txt">Test results</a> · <a href="tetris-001/.factory/plan.md">Original plan</a></p></article>
+<article class="card"><span class="tag">Generation 002 · runtime validation</span><h2 class="good">Terminal launch passes</h2>
+<p>Eight tests pass. An independent 80×24 pseudo-terminal check renders the game, sends movement, rotation, drop, pause, resume and restart inputs, then quits successfully.</p>
+<p><a href="comparison-evidence/generation-002-terminal.json">Terminal check</a> · <a href="comparison-evidence/generation-002-tests.txt">Test results</a> · <a href="tetris-002/.factory/plan.md">Validated plan</a></p></article>
+</div>
+<section><h2>What can be attributed to validation?</h2>
+<table><thead><tr><th>Observed change</th><th>Evidence</th><th>Conclusion</th></tr></thead><tbody>
+<tr><td>Added eight tests to the new generation</td><td>The validator explicitly rejected an attempt because <code>npm test</code> discovered zero tests. The next doer response added eight tests; the validator then accepted the work. The plan records this repair as a subtask.</td><td><strong>Directly supported.</strong> Validation prompted this addition within generation 002. Generation 001 already had three tests.</td></tr>
+<tr><td>Width cap for long sidebar values and regression coverage</td><td>The plan labels this as a validation finding and the code caps labels to the available width. The captured validator responses do not contain a matching rejection.</td><td><strong>Partial attribution.</strong> The change exists and is recorded, but the transcript does not establish that the validator requested it.</td></tr>
+<tr><td>No <code>readline</code> startup crash</td><td>Generation 001 initializes its local binding after using it. Generation 002 imports <code>emitKeypressEvents</code> before execution and starts successfully.</td><td><strong>Working outcome, not a demonstrated repair.</strong> The fresh build avoided the old defect before its first validation. It does not prove the validator corrected that exact bug.</td></tr>
+<tr><td>Separate modules, restart, level-based gravity, alternate controls and terminal sizing</td><td>Present in generation 002's source; absent or different in generation 001.</td><td><strong>Generation differences.</strong> No recorded finding establishes validation as their cause.</td></tr>
+</tbody></table>
+<p class="note">The seed is shared, but these were separate agent builds. Model outputs can differ without validation. There are recorded findings here; only the zero-test finding has an explicit rejection-and-repair trail in the captured run output.</p></section>
+<section><h2>Behavior and implementation</h2><table><thead><tr><th>Area</th><th>Generation 001</th><th>Generation 002</th></tr></thead><tbody>
+<tr><td>Startup</td><td>Fails at <code>game.js:83</code></td><td>Starts; clean quit restores cursor and terminal screen</td></tr>
+<tr><td>Structure</td><td>One CommonJS game file</td><td>ES modules for game rules, rendering and terminal entry point</td></tr>
+<tr><td>Tests</td><td>3 tests for board creation, bounds and line clearing</td><td>8 tests, including non-TTY startup, controls/state, drops, scoring and rendering</td></tr>
+<tr><td>Display</td><td>Code targets 24 rows; runtime cannot be evaluated because startup fails</td><td>23-row renderer; tests cover height and width; too-small terminal message</td></tr>
+<tr><td>Controls</td><td>Arrows, Space, P, Q</td><td>Arrows / WASD, Space, P, R, Q</td></tr>
+</tbody></table></section>
+<section><h2>New generation preview</h2><p>This is a finite, non-interactive render from the actual program. Interactive behavior was checked separately in a pseudo-terminal.</p><pre>+--------------------+
+|      JJ            |  T E T R I S
+|      JJJJJJ        |  ----------
+|                    |  Score: 0
+|                    |  Lines: 0
+|                    |  Level: 1
+|                    |  Playing
+|                    |
+|                    |  Move: arrows / A D
+|                    |  Rotate: Up / W
+|                    |  Soft drop: Down / S
+|                    |  Hard drop: Space
+|                    |  Quit: Q / Ctrl-C
+|                    |  Pause: P | Restart: R
+|                    |
+|                    |
+|                    |
+|                    |
+|                    |
+|                    |
+|                    |
++--------------------+
+Fill a row to clear it. Good luck!
+</pre></section>
+<section><h2>Try it</h2><pre>npm --prefix tetris/tetris-002 start
+npm --prefix tetris/tetris-002 test</pre>
+<p>Use a terminal at least 50 columns wide and 23 rows tall. The original is preserved at <code>tetris/tetris-001</code>; launching it still demonstrates the known startup failure.</p>
+<h3>Limits of this comparison</h3><p>The terminal smoke check confirms rendering, input acceptance, clean exit and terminal restoration. It is not a human playtest or proof of every control's effect. The test suite covers additional game behavior, but validation remains fallible.</p>
+<p>The plan's parent tasks were closed in a different order from their listing. All four parent tasks are now checked; a checked plan alone is not evidence of runtime correctness.</p>
+<p><a href="comparison-evidence/factory-run.txt">Captured factory output</a> · <a href="comparison-evidence/generation-002-preview.txt">Plain text preview</a></p></section>
+<footer>Built from repository source, recorded plan findings, factory output and independent local checks. No edits were made to generation 001.</footer>
+</body></html>

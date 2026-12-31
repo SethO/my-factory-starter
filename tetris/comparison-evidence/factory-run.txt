@@ -1,0 +1,67 @@
+Created `.factory/plan.md` with tasks based on the seed. None are marked complete.
+
+{"complete": false}
+The plan has four unfinished tasks, so I left it unchanged.
+
+{"complete": false}
+Added the `npm start` entry point and terminal game modules in `tetris/tetris-002/`. Verified the game starts and prints a terminal preview; syntax checks pass. The main plan task remains unfinished.
+
+{"task":"Create a terminal game that starts with npm start","subtask":"Add runnable Node entry point, game/render modules, and npm start script","subtask_status":"done","committed":false}
+Runtime smoke checks passed: `npm start` produced a 23-row preview, and a pseudo-terminal launch accepted Space, pause/resume, restart, and quit, restoring the terminal on exit.
+
+Finding: `npm test` reports zero tests, so it does not verify the claimed gameplay or runtime behavior. I found no runtime failure in the exercised controls.
+
+{"satisfied": false, "findings": ["npm test discovers and runs zero tests; gameplay and runtime behavior are not covered by the test suite."]}
+Added eight tests covering gameplay, rendering, and non-TTY startup. `npm test` passes all eight; recorded the validation finding as a completed subtask under the first unfinished plan task. No commit made.
+
+{"tests":8,"passed":8,"failed":0,"commit":false}
+Runtime checks passed. `npm test` passed all 8 tests. I also launched the game in a pseudo-terminal, exercised movement, rotation, hard drop, pause/resume, restart, and quit; it exited cleanly and restored the terminal screen.
+
+No runtime-correctness findings.
+
+{"satisfied": true, "findings": []}
+Marked the core gameplay task done and preserved its recorded subtask. The remaining rendering and terminal-verification tasks are still open.
+
+{"complete": false}
+The plan has two unfinished tasks: verify terminal play and confirm the display-height constraint. The renderer targets 23 rows, and tests pass, but I haven’t verified interactive play in a terminal.
+
+{"complete": false}
+Updated `src/render.js` to cap sidebar labels at the supported display width and added regression coverage in `test/game.test.js`. `npm test` passes (8 tests). The plan’s main task remains unfinished.
+
+{"files":["src/render.js","test/game.test.js",".factory/plan.md"],"tests":"npm test — 8 passed, 0 failed","committed":false}
+Runtime checks passed: all 8 tests passed, `npm start` produced a finite preview, and a 24×50 pseudo-terminal session accepted movement/rotation/drop/pause input and exited with `q`.
+
+No findings.
+
+{"satisfied":true,"findings":[]}
+Marked the rendering task done and preserved its recorded subtask. Terminal verification remains incomplete.
+
+{"complete": false}
+The plan has two remaining tasks: create the terminal game with `npm start`, and verify it can be started and played within the 24-row display limit. I left the plan unchanged.
+
+{"complete":false}
+Ran all 8 tests successfully and exercised `npm start` in an 80×24 pseudo-terminal with gameplay input and a clean quit. Recorded the verification as a completed subtask; the main task remains open.
+
+{"task":"Verify terminal gameplay and display-height constraint","result":"tests passed; PTY gameplay and quit succeeded","files":[".factory/plan.md"],"main_task_marked_done":false,"committed":false}
+Runtime validation passed: `npm test` reports 8 passing tests. I also launched `npm start` in an 80×24 pseudo-terminal, exercised movement, rotation, drop, and pause/resume inputs, then quit with Q. It exited successfully and restored the terminal screen.
+
+{"satisfied":true,"findings":[]}
+Marked the terminal verification task done and preserved its recorded subtask. The plan still has an incomplete task.
+
+{"complete": false}
+The plan still has one unchecked task: “Create a terminal game that starts with `npm start`.” Its subtask is checked, but the parent task is not. I left the plan unchanged.
+
+{"complete": false}
+The first task’s implementation is already present, and `npm test` passes (8 tests). Findings were empty, so no code changes or finding subtasks were needed. I left the main task unfinished and did not commit.
+
+{"task":"Create a terminal game that starts with npm start","result":"existing implementation verified; 8 tests passed","findings":[],"committed":false}
+Passed the runtime checks:
+
+- `npm test`: 8 tests passed.
+- Launched `npm start` in a pseudo-terminal, sent movement, rotation, hard-drop, and quit input; the process exited successfully and restored the terminal screen.
+
+{"satisfied":true,"findings":[]}
+Marked “Create a terminal game that starts with `npm start`” done, preserving its recorded subtask. All plan tasks are complete.
+
+{"complete":true}
+factory stopped
