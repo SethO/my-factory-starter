@@ -44,10 +44,11 @@ export function renderGame({ board, active, score, lines, level, paused, gameOve
     [12, 'Pause: P | Restart: R'],
   ]);
   const rows = [border];
+  const sidebarWidth = SCREEN_COLUMNS - (BOARD_WIDTH * 2 + 4);
   for (const [y, row] of display.entries()) {
     const label = sidebar.get(y);
     const cells = row.map((cell) => cell ? `${cell}${cell}` : '  ').join('');
-    rows.push(`|${cells}|${label ? `  ${label}` : ''}`);
+    rows.push(`|${cells}|${label ? `  ${label.slice(0, sidebarWidth)}` : ''}`);
   }
   rows.push(border, 'Fill a row to clear it. Good luck!');
   return rows.join('\n');

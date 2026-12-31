@@ -99,6 +99,9 @@ test('rendering includes game state and stays within the terminal height', () =>
   assert.match(output, /Score: 0/);
   assert.match(output, /Rotate: Up \/ W/);
   assert.equal(output.split('\n').length, SCREEN_ROWS);
+  assert.ok(output.split('\n').every(row => row.length <= 50));
+  const hugeScore = renderGame({ ...game, score: 12345678901234567890, lines: 1234567890 });
+  assert.ok(hugeScore.split('\n').every(row => row.length <= 50));
   assert.equal(terminalFits({ columns: 50, rows: 23 }), true);
   assert.equal(terminalFits({ columns: 49, rows: 24 }), false);
   assert.equal(renderGame(game, { columns: 20, rows: 2 }).split('\n').length, 2);
