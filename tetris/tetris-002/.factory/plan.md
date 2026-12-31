@@ -1,6 +1,6 @@
 # Plan
 
-- [ ] Create a terminal game that starts with `npm start`.
+- [x] Create a terminal game that starts with `npm start`.
   - [x] Add the runnable Node entry point, game/render modules, and npm start script.
 - [x] Implement core Tetris gameplay: piece movement and rotation, collision, locking, line clearing, and scoring.
   - [x] Validation found `npm test` discovered zero tests and did not cover gameplay or runtime behavior; added automated tests for gameplay, rendering, and non-TTY startup.
