@@ -1,3 +1,4 @@
+
 ---
 name: coach-me
 description: Walk the student through their next homework iteration. Use when the student says "coach me", asks to be coached, or wants to work through their next homework with guidance. Before the first homework, it offers to build tetris-000 with the reference factory, which the student can skip.
